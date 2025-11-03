@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Validation AI Agent V3.0 - QA Saarthi: Intelligent Test Validation Assistant with JWT Authentication">
+    <title>Validation AI Agent - QA Saarthi</title>
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- Font Awesome for icons (optional but recommended) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    
+    <!-- ============ LOGIN SCREEN (NEW V3.0) ============ -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>🤖 Validation AI Agent</h1>
+                <p>QA Saarthi - Your Intelligent Assistant</p>
+            </div>
+            
+            <div class="login-form">
+                <h2>Login</h2>
+                <p class="login-subtitle">Please enter your organization credentials</p>
+                
+                <div class="form-group">
+                    <label for="loginUsername">
+                        <i class="fas fa-user"></i> Username
+                    </label>
+                    <input 
+                        type="text" 
+                        id="loginUsername" 
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group" style="position: relative;">
+                    <label for="loginPassword">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <input 
+                        type="password" 
+                        id="loginPassword" 
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                    <span class="toggle-password" id="showPasswordToggle">
+                        <i class="fas fa-eye"></i>
+                    </span>
+                </div>
+                
+                <div class="login-error" id="loginError" style="display: none;">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="loginErrorText">Invalid credentials</span>
+                </div>
+                
+                <button class="login-button" id="loginButton">
+                    <span id="loginButtonText">Login</span>
+                    <span id="loginSpinner" class="spinner" style="display: none;"></span>
+                </button>
+                
+                <div class="login-footer">
+                    <p>Version 3.0 with JWT Authentication</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ MAIN APPLICATION (Hidden until login) ============ -->
+    <div class="container" id="mainContainer" style="display: none;">
+        
+        <!-- Header Section -->
+        <div class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>🤖 Validation AI Agent</h1>
+                    <p>QA Saarthi - Your Intelligent Test Validation Assistant</p>
+                </div>
+                <div class="header-right">
+                    <span class="user-info" id="userInfo">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="usernameDisplay">User</span>
+                    </span>
+                    <button class="logout-button" id="logoutButton" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Connecting...</span>
+            </div>
+            <div id="currentTask" class="current-task">
+                Idle
+            </div>
+        </div>
+
+        <!-- Progress Bar (NEW V3.0) -->
+        <div class="progress-container" id="progressContainer" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-info">
+            <span class="progress-text" id="progressStatus">Starting...</span>
+            <span class="progress-percent" id="progressPercent">0%</span>
+            </div>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <div class="messages" id="messages">
+            <!-- Messages will be dynamically inserted here -->
+            
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <input 
+                type="text" 
+                id="messageInput" 
+                placeholder="Type your message or ask a question..."
+                autocomplete="off"
+                aria-label="Message input"
+            >
+            <button id="sendButton" aria-label="Send message">
+                <i class="fas fa-paper-plane"></i>
+                <span>Send</span>
+            </button>
+        </div>
+
+        <!-- Quick Actions (Optional - can be shown initially) -->
+        <div class="quick-actions" id="quickActions" style="display: none;">
+            <button class="quick-action-button" data-action="start_validation">
+                <i class="fas fa-play-circle"></i>
+                Fetch First Pass Percentage from CTF reports
+            </button>
+            <button class="quick-action-button" data-action="help">
+                <i class="fas fa-question-circle"></i>
+                What can you help me with?
+            </button>
+        </div>
+    </div>
+
+    <!-- ============ MODAL FOR FORM (Dynamic Rendering) ============ -->
+    <div class="modal" id="formModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="formModalTitle">Validation Information</h2>
+                <button class="modal-close" id="formCloseButton" aria-label="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="dynamicForm">
+                    <!-- Form fields will be dynamically inserted here -->
+                    <div id="formFields"></div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="submit-button" id="formSubmitButton">
+                            <i class="fas fa-check-circle"></i>
+                            <span id="formSubmitText">Start Validation</span>
+                        </button>
+                        <button type="button" class="cancel-button" id="formCancelButton">
+                            <i class="fas fa-times-circle"></i>
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ LOADING OVERLAY ============ -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner"></div>
+        <p class="loading-text" id="loadingText">Processing...</p>
+    </div>
+
+    <!-- ============ TOAST NOTIFICATIONS ============ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- External JavaScript -->
+    <script src="js/app.js"></script>
+</body>
+</html>
